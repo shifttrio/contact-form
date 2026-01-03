@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aloqa Formasi</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        :root {
+            /* Telegram ranglari (2025) */
+            --tg-primary: #0088cc;
+            --tg-primary-active: #0077bb;
+            --tg-secondary: #006db3;
+            --tg-bg: #f4f6f8;
+            --tg-bg-secondary: rgba(255,255,255,0.92);
+            --tg-text: #000000;
+            --tg-text-secondary: #666666;
+            --tg-border: rgba(0,0,0,0.1);
+            --tg-shadow: 0 4px 16px rgba(0,0,0,0.12);
+            --tg-glass: rgba(255,255,255,0.8);
+            --tg-blur: blur(20px);
+        }
+
+        [data-theme="dark"] {
+            --tg-bg: #0f1419;
+            --tg-bg-secondary: rgba(18,22,26,0.95);
+            --tg-text: #ffffff;
+            --tg-text-secondary: #b8c1cd;
+            --tg-border: rgba(255,255,255,0.1);
+            --tg-glass: rgba(18,22,26,0.9);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+            background: var(--tg-bg);
+            color: var(--tg-text);
+            min-height: 100vh;
+            padding: 20px 16px;
+            overflow-y: auto;
+            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            backdrop-filter: var(--tg-blur);
+        }
+
+        .container {
+            max-width: 480px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            justify-content: space-between;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 32px;
+            padding-bottom: 24px;
+            position: relative;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 48px;
+            height: 2px;
+            background: linear-gradient(90deg, var(--tg-primary), transparent);
+            border-radius: 1px;
+        }
+
+        h1 {
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--tg-primary), var(--tg-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 0;
+            letter-spacing: -0.02em;
+        }
+
+        .form-card {
+            background: var(--tg-glass);
+            backdrop-filter: var(--tg-blur);
+            border-radius: 20px;
+            border: 1px solid var(--tg-border);
+            padding: 28px 24px;
+            box-shadow: var(--tg-shadow);
+            margin-bottom: auto;
+            transition: all 0.3s ease;
+        }
+
+        .form-card:hover {
+            box-shadow: 0 8px 32px rgba(0,136,204,0.15);
+            border-color: rgba(0,136,204,0.2);
+        }
+
+        .form-field {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        label {
+            position: absolute;
+            left: 16px;
+            top: 14px;
+            font-size: 16px;
+            color: var(--tg-text-secondary);
+            pointer-events: none;
+            transition: all 0.2s ease;
+            font-weight: 500;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 20px 16px 12px;
+            font-size: 16px;
+            background: transparent;
+            border: 1.5px solid var(--tg-border);
+            border-radius: 14px;
+            color: var(--tg-text);
+            outline: none;
+            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            font-family: inherit;
+        }
+
+        input:focus, textarea:focus {
+            border-color: var(--tg-primary);
+            box-shadow: 0 0 0 3px rgba(0,136,204,0.1);
+            background: rgba(0,136,204,0.03);
+        }
+
+        input:focus + label,
+        input:not(:placeholder-shown) + label,
+        textarea:focus + label,
+        textarea:not(:placeholder-shown) + label {
+            top: 4px;
+            left: 12px;
+            font-size: 12px;
+            color: var(--tg-primary);
+            background: var(--tg-glass);
+            padding: 0 6px;
+            border-radius: 6px;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+            max-height: 160px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, var(--tg-primary), var(--tg-secondary));
+            color: white;
+            border: none;
+            border-radius: 16px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            box-shadow: 0 4px 16px rgba(0,136,204,0.3);
+            position: relative;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .submit-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.6s;
+        }
+
+        .submit-btn:hover::before {
+            left: 100%;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0,136,204,0.4);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        .info {
+            text-align: center;
+            font-size: 14px;
+            color: var(--tg-text-secondary);
+            margin-top: 20px;
+            padding: 16px;
+            background: rgba(0,136,204,0.05);
+            border-radius: 12px;
+            border: 1px solid var(--tg-border);
+        }
+
+        .success {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0,200,83,0.95);
+            color: white;
+            padding: 24px 32px;
+            border-radius: 20px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: 600;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.4s ease;
+            z-index: 1000;
+            max-width: 90vw;
+        }
+
+        .success.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .form-card {
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        /* Telegram Header hide qilish */
+        .TelegramWebAppHeader {
+            display: none !important;
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 16px 12px;
+            }
+            h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📞 Aloqa</h1>
+            <p style="color: var(--tg-text-secondary); font-size: 16px; margin-top: 8px;">Adminlar bilan bog'laning</p>
+        </div>
+
+        <div class="form-card">
+            <form id="contactForm">
+                <div class="form-field">
+                    <input type="text" id="name" placeholder=" " required>
+                    <label>Ismingiz</label>
+                </div>
+                
+                <div class="form-field">
+                    <input type="tel" id="phone" placeholder=" " required>
+                    <label>Telefon raqam</label>
+                </div>
+                
+                <div class="form-field">
+                    <input type="email" id="email" placeholder=" " required>
+                    <label>Email manzil</label>
+                </div>
+                
+                <div class="form-field">
+                    <textarea id="message" placeholder=" " required></textarea>
+                    <label>Xabaringiz</label>
+                </div>
+                
+                <button type="submit" class="submit-btn">📨 Yuborish</button>
+            </form>
+        </div>
+
+        <div class="info">
+            🔒 Ma'lumotlaringiz xavfsiz saqlanadi va faqat adminlarga yuboriladi
+        </div>
+    </div>
+
+    <div id="successModal" class="success">
+        ✅ Xabaringiz muvaffaqiyatli yuborildi!<br>
+        Tez orada javob olamiz 😊
+    </div>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.ready();
+        tg.expand();
+
+        // Telegram theme ga moslashish
+        const theme = tg.colorScheme || 'light';
+        document.documentElement.setAttribute('data-theme', theme);
+        document.body.style.backgroundColor = tg.themeParams.bg_color || (theme === 'dark' ? '#0f1419' : '#f4f6f8');
+
+        // MainButton sozlash (Telegram pastki tugmasi)
+        tg.MainButton.text = "📨 Yuborish";
+        tg.MainButton.color = '#0088cc';
+        tg.MainButton.textColor = '#ffffff';
+        tg.MainButton.show();
+
+        const form = document.getElementById('contactForm');
+        const successModal = document.getElementById('successModal');
+
+        function sendDataToBot() {
+            const name = document.getElementById('name').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const message = document.getElementById('message').value.trim();
+
+            // Validatsiya
+            if (!name || !phone || !email || !message) {
+                tg.showAlert('❌ Iltimos, barcha maydonlarni toʻldiring!');
+                return false;
+            }
+
+            if (!/^\+?[\d\s-()]{10,15}$/.test(phone)) {
+                tg.showAlert('❌ Telefon raqam notoʻgʻri formatda!');
+                return false;
+            }
+
+            if (!email.includes('@')) {
+                tg.showAlert('❌ Email manzil notoʻgʻri!');
+                return false;
+            }
+
+            // BOTGA JSON YUBORISH (sizning Java kodingiz qabul qiladi)
+            const data = { name, phone, email, message };
+            tg.sendData(JSON.stringify(data));
+
+            // Success animatsiyasi
+            successModal.classList.add('show');
+            setTimeout(() => {
+                tg.close();
+            }, 1500);
+
+            return true;
+        }
+
+        // Forma submit
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            sendDataToBot();
+        });
+
+        // Telegram MainButton
+        tg.MainButton.onClick(sendDataToBot);
+
+        // Input focus effekti
+        ['name', 'phone', 'email', 'message'].forEach(id => {
+            const input = document.getElementById(id);
+            input.addEventListener('input', () => {
+                if (input.value.trim()) {
+                    input.parentElement.classList.add('filled');
+                } else {
+                    input.parentElement.classList.remove('filled');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
